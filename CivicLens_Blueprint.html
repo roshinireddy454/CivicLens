@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CivicLens Blueprint</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+  :root{
+    --bg:#EEF0EC;
+    --surface:#FFFFFF;
+    --surface-2:#E3E7E0;
+    --ink:#1B1F1D;
+    --muted:#5C665F;
+    --line:#D3D9D2;
+    --accent-flow:#1F6F5C;
+    --accent-flow-soft:#E4F0EC;
+    --accent-decision:#B5511A;
+    --accent-decision-soft:#F7E7DB;
+    --shared:#3A4A52;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#14181A;
+      --surface:#1B2124;
+      --surface-2:#212927;
+      --ink:#E9EDE9;
+      --muted:#9AA79E;
+      --line:#2B3336;
+      --accent-flow:#4FBFA0;
+      --accent-flow-soft:#1E2E2A;
+      --accent-decision:#E08A4E;
+      --accent-decision-soft:#33241A;
+      --shared:#8CA0A8;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#14181A;
+    --surface:#1B2124;
+    --surface-2:#212927;
+    --ink:#E9EDE9;
+    --muted:#9AA79E;
+    --line:#2B3336;
+    --accent-flow:#4FBFA0;
+    --accent-flow-soft:#1E2E2A;
+    --accent-decision:#E08A4E;
+    --accent-decision-soft:#33241A;
+    --shared:#8CA0A8;
+  }
+
+  *{box-sizing:border-box;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'IBM Plex Sans', system-ui, sans-serif;
+    margin:0;
+  }
+  .page{
+    max-width:1080px;
+    margin:0 auto;
+    padding:56px 24px 80px;
+    display:flex;
+    flex-direction:column;
+    gap:48px;
+  }
+  header{
+    max-width:640px;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:var(--muted);
+    margin:0;
+  }
+  h1{
+    font-size:clamp(28px,4vw,38px);
+    line-height:1.1;
+    margin:0;
+    font-weight:700;
+    text-wrap:balance;
+  }
+  .lede{
+    font-size:16px;
+    line-height:1.55;
+    color:var(--muted);
+    margin:0;
+  }
+
+  .legend{
+    display:flex;
+    gap:24px;
+    flex-wrap:wrap;
+    align-items:center;
+    padding:12px 18px;
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:6px;
+    width:fit-content;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    color:var(--muted);
+  }
+  .legend-item{display:flex; align-items:center; gap:8px;}
+  .swatch{width:12px; height:12px; border-radius:2px; display:inline-block;}
+  .swatch-flow{background:var(--accent-flow);}
+  .swatch-decision{background:var(--accent-decision);}
+
+  figure.diagram{
+    margin:0;
+    display:flex;
+    flex-direction:column;
+    gap:16px;
+  }
+  .diagram-head{
+    display:flex;
+    align-items:baseline;
+    gap:10px;
+  }
+  .diagram-num{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:13px;
+    color:var(--accent-flow);
+    font-weight:600;
+  }
+  .diagram-title{
+    font-size:20px;
+    font-weight:700;
+    margin:0;
+  }
+  .svg-frame{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:8px;
+    overflow-x:auto;
+  }
+  .svg-frame svg{
+    display:block;
+    height:auto;
+  }
+  figcaption{
+    font-size:14.5px;
+    line-height:1.6;
+    color:var(--muted);
+    max-width:680px;
+  }
+  figcaption strong{color:var(--ink);}
+
+  .roles{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:14px;
+  }
+  .role-card{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:16px 18px;
+  }
+  .role-card h3{
+    margin:0 0 6px;
+    font-size:14px;
+    font-family:'IBM Plex Mono', monospace;
+    letter-spacing:0.04em;
+    color:var(--accent-flow);
+  }
+  .role-card p{
+    margin:0;
+    font-size:13.5px;
+    line-height:1.55;
+    color:var(--muted);
+  }
+
+  footer{
+    border-top:1px solid var(--line);
+    padding-top:20px;
+    font-size:13px;
+    color:var(--muted);
+    font-family:'IBM Plex Mono', monospace;
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header>
+    <p class="eyebrow">CivicLens — AI-Powered Civic Issue Reporting &amp; Accountability</p>
+    <h1>System Blueprint</h1>
+    <p class="lede">Three reference diagrams: how the backend's layers fit together, how one photo becomes a routed, prioritized civic issue, and the full lifecycle a report travels through from submission to citizen-verified closure.</p>
+  </header>
+
+  <div class="legend">
+    <span class="legend-item"><span class="swatch swatch-flow"></span>data / retrieval flow</span>
+    <span class="legend-item"><span class="swatch swatch-decision"></span>decision · branch · human-in-the-loop</span>
+  </div>
+
+  <!-- ============ DIAGRAM 1 : SYSTEM ARCHITECTURE ============ -->
+  <figure class="diagram">
+    <div class="diagram-head">
+      <span class="diagram-num">01</span>
+      <h2 class="diagram-title">System architecture</h2>
+    </div>
+    <div class="svg-frame">
+      <svg viewBox="0 0 940 820" role="img" style="color:var(--ink); min-width:720px; max-width:100%;"
+           aria-label="A request flows from the User through FastAPI and the Service Layer, then forks into two lanes — AI Triage and Duplicate Detection — which both depend on shared PostgreSQL, Gemini Vision, and Cloudinary before returning a structured issue response.">
+        <defs>
+          <marker id="arrow1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="currentColor"/>
+          </marker>
+        </defs>
+
+        <!-- User -->
+        <rect x="320" y="16" width="300" height="46" rx="4" fill="var(--surface)" stroke="currentColor"/>
+        <text x="470" y="44" text-anchor="middle" font-family="IBM Plex Sans" font-size="14" font-weight="600" fill="currentColor">Citizen · Officer · Admin</text>
+        <line x1="470" y1="62" x2="470" y2="94" stroke="currentColor" marker-end="url(#arrow1)"/>
+
+        <!-- FastAPI -->
+        <rect x="190" y="96" width="560" height="68" rx="4" fill="var(--surface)" stroke="currentColor"/>
+        <text x="470" y="124" text-anchor="middle" font-family="IBM Plex Sans" font-size="14" font-weight="700" fill="currentColor">FastAPI REST API</text>
+        <text x="470" y="146" text-anchor="middle" font-family="IBM Plex Mono" font-size="10.5" fill="var(--muted)">/api/issues · /api/ai · /api/admin · /api/dashboard</text>
+        <line x1="470" y1="164" x2="470" y2="196" stroke="currentColor" marker-end="url(#arrow1)"/>
+
+        <!-- Service Layer -->
+        <rect x="150" y="198" width="640" height="68" rx="4" fill="var(--surface)" stroke="currentColor"/>
+        <text x="470" y="226" text-anchor="middle" font-family="IBM Plex Sans" font-size="14" font-weight="700" fill="currentColor">Service Layer</text>
+        <text x="470" y="248" text-anchor="middle" font-family="IBM Plex Mono" font-size="10.5" fill="var(--muted)">triage · duplicates · SLA · priority · notifications · audit</text>
+
+        <!-- fork bus -->
+        <line x1="470" y1="266" x2="470" y2="286" stroke="currentColor"/>
+        <line x1="240" y1="286" x2="700" y2="286" stroke="currentColor"/>
+        <line x1="240" y1="286" x2="240" y2="304" stroke="currentColor" marker-end="url(#arrow1)"/>
+        <line x1="700" y1="286" x2="700" y2="304" stroke="currentColor" marker-end="url(#arrow1)"/>
+
+        <!-- LEFT LANE : AI TRIAGE -->
+        <rect x="40" y="306" width="400" height="40" rx="4" fill="var(--accent-flow-soft)" stroke="var(--accent-flow)"/>
+        <text x="240" y="331" text-anchor="middle" font-family="IBM Plex Mono" font-size="12.5" font-weight="600" letter-spacing="0.06em" fill="var(--accent-flow)">AI TRIAGE</text>
+
+        <line x1="240" y1="346" x2="240" y2="364" stroke="var(--accent-flow)" marker-end="url(#arrow1)"/>
+        <rect x="40" y="366" width="400" height="50" rx="4" fill="var(--surface)" stroke="var(--accent-flow)"/>
+        <text x="240" y="386" text-anchor="middle" font-family="IBM Plex Sans" font-size="13" font-weight="600" fill="currentColor">Gemini Vision Call</text>
+        <text x="240" y="403" text-anchor="middle" font-family="IBM Plex Mono" font-size="9.5" fill="var(--muted)">photo + description → category, severity, confidence</text>
+
+        <line x1="240" y1="416" x2="240" y2="434" stroke="var(--accent-flow)" marker-end="url(#arrow1)"/>
+        <rect x="40" y="436" width="400" height="56" rx="4" fill="var(--surface)" stroke="var(--accent-flow)"/>
+        <text x="240" y="458" text-anchor="middle" font-family="IBM Plex Sans" font-size="13" font-weight="600" fill="currentColor">Confidence Threshold</text>
+        <text x="240" y="476" text-anchor="middle" font-family="IBM Plex Mono" font-size="9.5" fill="var(--muted)">below → Needs Review; above → continue</text>
+
+        <line x1="240" y1="492" x2="240" y2="510" stroke="var(--accent-flow)" marker-end="url(#arrow1)"/>
+        <rect x="40" y="512" width="400" height="50" rx="4" fill="var(--surface)" stroke="var(--accent-flow)"/>
+        <text x="240" y="533" text-anchor="middle" font-family="IBM Plex Sans" font-size="13" font-weight="600" fill="currentColor">Department Routing + Priority</text>
+        <text x="240" y="550" text-anchor="middle" font-family="IBM Plex Mono" font-size="9.5" fill="var(--muted)">category → department; severity → P1–P4</text>
+
+        <line x1="240" y1="562" x2="240" y2="598" stroke="var(--accent-flow)" marker-end="url(#arrow1)"/>
+
+        <!-- RIGHT LANE : DUPLICATE DETECTION -->
+        <rect x="500" y="306" width="400" height="40" rx="4" fill="var(--accent-decision-soft)" stroke="var(--accent-decision)"/>
+        <text x="700" y="331" text-anchor="middle" font-family="IBM Plex Mono" font-size="12.5" font-weight="600" letter-spacing="0.06em" fill="var(--accent-decision)">DUPLICATE DETECTION</text>
+
+        <line x1="700" y1="346" x2="700" y2="364" stroke="var(--accent-decision)" marker-end="url(#arrow1)"/>
+        <rect x="500" y="366" width="400" height="44" rx="4" fill="var(--surface)" stroke="var(--accent-decision)"/>
+        <text x="700" y="388" text-anchor="middle" font-family="IBM Plex Sans" font-size="13" font-weight="600" fill="currentColor">Nearby Candidate Search</text>
+        <text x="700" y="404" text-anchor="middle" font-family="IBM Plex Mono" font-size="9.5" fill="var(--muted)">100m radius · same category · last 30 days</text>
+
+        <line x1="700" y1="410" x2="700" y2="428" stroke="var(--accent-decision)" marker-end="url(#arrow1)"/>
+        <rect x="500" y="430" width="400" height="52" rx="4" fill="var(--surface)" stroke="var(--accent-decision)"/>
+        <text x="700" y="452" text-anchor="middle" font-family="IBM Plex Sans" font-size="13" font-weight="600" fill="currentColor">Score Candidates</text>
+        <text x="700" y="469" text-anchor="middle" font-family="IBM Plex Mono" font-size="9.5" fill="var(--muted)">geo ×0.4 + image-hash ×0.4 + category ×0.2</text>
+
+        <line x1="700" y1="482" x2="700" y2="500" stroke="var(--accent-decision)" marker-end="url(#arrow1)"/>
+        <rect x="500" y="502" width="400" height="40" rx="4" fill="var(--surface)" stroke="var(--accent-decision)"/>
+        <text x="700" y="527" text-anchor="middle" font-family="IBM Plex Sans" font-size="13" font-weight="600" fill="currentColor">Score ≥ 0.6 ?</text>
+
+        <!-- loop back -->
+        <path d="M900,522 C932,522 932,456 900,456" fill="none" stroke="var(--accent-decision)" marker-end="url(#arrow1)"/>
+        <text x="937" y="489" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="var(--accent-decision)" transform="rotate(90 937 489)">no match → keep searching set</text>
+
+        <line x1="700" y1="542" x2="700" y2="560" stroke="var(--accent-decision)" marker-end="url(#arrow1)"/>
+        <rect x="500" y="562" width="400" height="44" rx="4" fill="var(--surface)" stroke="var(--accent-decision)"/>
+        <text x="700" y="588" text-anchor="middle" font-family="IBM Plex Sans" font-size="13" font-weight="600" fill="currentColor">Warn Citizen / Link Report</text>
+
+        <line x1="700" y1="606" x2="700" y2="622" stroke="var(--accent-decision)" marker-end="url(#arrow1)"/>
+
+        <!-- shared infra band -->
+        <rect x="70" y="632" width="260" height="84" rx="4" fill="var(--surface)" stroke="var(--shared)"/>
+        <text x="200" y="660" text-anchor="middle" font-family="IBM Plex Sans" font-size="13" font-weight="700" fill="currentColor">PostgreSQL</text>
+        <text x="200" y="678" text-anchor="middle" font-family="IBM Plex Mono" font-size="9.5" fill="var(--muted)">issues, users, history, audit</text>
+        <text x="200" y="694" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="var(--muted)">read/written by both lanes</text>
+
+        <rect x="350" y="632" width="240" height="84" rx="4" fill="var(--surface)" stroke="var(--shared)"/>
+        <text x="470" y="660" text-anchor="middle" font-family="IBM Plex Sans" font-size="13" font-weight="700" fill="currentColor">Gemini Vision</text>
+        <text x="470" y="678" text-anchor="middle" font-family="IBM Plex Mono" font-size="9.5" fill="var(--muted)">AI classification provider</text>
+        <text x="470" y="694" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="var(--muted)">falls back to human review on failure</text>
+
+        <rect x="610" y="632" width="260" height="84" rx="4" fill="var(--surface)" stroke="var(--shared)"/>
+        <text x="740" y="660" text-anchor="middle" font-family="IBM Plex Sans" font-size="13" font-weight="700" fill="currentColor">Cloudinary</text>
+        <text x="740" y="678" text-anchor="middle" font-family="IBM Plex Mono" font-size="9.5" fill="var(--muted)">photo + resolution-evidence storage</text>
+        <text x="740" y="694" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="var(--muted)">falls back to local disk</text>
+
+        <!-- converge to response -->
+        <line x1="200" y1="716" x2="470" y2="738" stroke="currentColor"/>
+        <line x1="470" y1="716" x2="470" y2="738" stroke="currentColor"/>
+        <line x1="740" y1="716" x2="470" y2="738" stroke="currentColor"/>
+        <line x1="470" y1="738" x2="470" y2="754" stroke="currentColor" marker-end="url(#arrow1)"/>
+
+        <rect x="290" y="756" width="360" height="46" rx="4" fill="var(--surface)" stroke="currentColor"/>
+        <text x="470" y="775" text-anchor="middle" font-family="IBM Plex Sans" font-size="12.5" font-weight="700" fill="currentColor">Structured Issue Response</text>
+        <text x="470" y="792" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="var(--muted)">status · severity · priority · department · sla_status</text>
+
+        <text x="470" y="816" text-anchor="middle" font-family="IBM Plex Mono" font-size="9.5" fill="var(--muted)">→ returned via FastAPI as JSON</text>
+      </svg>
+    </div>
+    <figcaption><strong>System architecture.</strong> A request enters through FastAPI and the service layer, then forks into two concerns: AI-driven classification and routing (teal), and geo/image-based duplicate scoring (orange) — bounded by a fixed 0.6 threshold rather than left to the model. Both lanes read and write the same PostgreSQL database and share the same external providers, each behind a swappable interface with a safe fallback.</figcaption>
+  </figure>
+
+  <!-- ============ DIAGRAM 2 : AI TRIAGE WORKFLOW ============ -->
+  <figure class="diagram">
+    <div class="diagram-head">
+      <span class="diagram-num">02</span>
+      <h2 class="diagram-title">AI triage workflow</h2>
+    </div>
+    <div class="svg-frame">
+      <svg viewBox="0 0 1140 500" role="img" style="color:var(--ink); min-width:820px; max-width:100%;"
+           aria-label="A citizen's photo is sent to Gemini Vision, which returns a structured classification. A confidence check decides whether the issue proceeds to automatic department routing and priority calculation, or is queued for human review instead.">
+        <defs>
+          <marker id="arrow2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="currentColor"/>
+          </marker>
+        </defs>
+
+        <!-- Row 1 : classification -->
+        <rect x="20" y="40" width="170" height="64" rx="4" fill="var(--surface)" stroke="currentColor"/>
+        <text x="105" y="66" text-anchor="middle" font-family="IBM Plex Sans" font-size="13" font-weight="600" fill="currentColor">Citizen Photo</text>
+        <text x="105" y="84" text-anchor="middle" font-family="IBM Plex Mono" font-size="9.5" fill="var(--muted)">+ description, GPS</text>
+
+        <text x="215" y="60" text-anchor="middle" font-family="IBM Plex Mono" font-size="9.5" fill="var(--accent-flow)">upload</text>
+        <line x1="190" y1="72" x2="238" y2="72" stroke="var(--accent-flow)" marker-end="url(#arrow2)"/>
+
+        <rect x="240" y="40" width="190" height="64" rx="4" fill="var(--accent-flow-soft)" stroke="var(--accent-flow)"/>
+        <text x="335" y="63" text-anchor="middle" font-family="IBM Plex Sans" font-size="13" font-weight="600" fill="currentColor">Perceptual Hash</text>
+        <text x="335" y="80" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="var(--muted)">for duplicate matching later</text>
+
+        <text x="465" y="58" text-anchor="middle" font-family="IBM Plex Mono" font-size="9.5" fill="var(--accent-flow)">vision call</text>
+        <line x1="430" y1="72" x2="498" y2="72" stroke="var(--accent-flow)" marker-end="url(#arrow2)"/>
+
+        <rect x="500" y="40" width="210" height="64" rx="4" fill="var(--surface)" stroke="var(--accent-flow)"/>
+        <text x="605" y="63" text-anchor="middle" font-family="IBM Plex Sans" font-size="13" font-weight="600" fill="currentColor">Gemini Vision</text>
+        <text x="605" y="80" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="var(--muted)">category · severity · confidence · summary</text>
+
+        <text x="740" y="58" text-anchor="middle" font-family="IBM Plex Mono" font-size="9.5" fill="var(--accent-flow)">structured result</text>
+        <line x1="710" y1="72" x2="768" y2="72" stroke="var(--accent-flow)" marker-end="url(#arrow2)"/>
+
+        <rect x="770" y="40" width="250" height="64" rx="4" fill="var(--surface)" stroke="currentColor"/>
+        <text x="895" y="60" text-anchor="middle" font-family="IBM Plex Sans" font-size="13" font-weight="600" fill="currentColor">AI Result</text>
+        <text x="895" y="76" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="var(--muted)">e.g. Pothole · High · 0.91</text>
+        <text x="895" y="90" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="var(--muted)">"large cavity in driving lane…"</text>
+
+        <!-- elbow to row 2 -->
+        <path d="M895,104 L895,150 L300,150 L300,168" fill="none" stroke="currentColor" marker-end="url(#arrow2)"/>
+        <text x="600" y="143" text-anchor="middle" font-family="IBM Plex Mono" font-size="9.5" fill="var(--muted)">confidence score</text>
+
+        <!-- Row 2 : decision + routing -->
+        <rect x="20" y="170" width="620" height="280" rx="6" fill="var(--surface)" stroke="currentColor"/>
+        <text x="40" y="194" font-family="IBM Plex Sans" font-size="13.5" font-weight="700" fill="currentColor">Rule-Based Decision</text>
+
+        <rect x="30" y="200" width="600" height="68" fill="var(--accent-decision-soft)" stroke="var(--accent-decision)"/>
+        <rect x="30" y="200" width="5" height="68" fill="var(--accent-decision)"/>
+        <path d="M50,222 h10 v-4 a5,5 0 0 1 10,0 v4 h2 v14 h-24 z" fill="none" stroke="var(--accent-decision)" stroke-width="1.4"/>
+        <text x="82" y="224" font-family="IBM Plex Mono" font-size="11" font-weight="600" letter-spacing="0.04em" fill="var(--accent-decision)">CONFIDENCE CHECK</text>
+        <text x="82" y="241" font-family="IBM Plex Sans" font-size="10" fill="currentColor">AI output is advisory, never trusted blindly</text>
+        <text x="82" y="256" font-family="IBM Plex Sans" font-size="10" fill="var(--muted)">below threshold (default 0.6) → routes to a human queue instead</text>
+
+        <rect x="30" y="278" width="600" height="52" fill="var(--surface-2)" stroke="var(--line)"/>
+        <text x="50" y="299" font-family="IBM Plex Mono" font-size="11" font-weight="600" letter-spacing="0.04em" fill="currentColor">NEEDS_REVIEW</text>
+        <text x="50" y="316" font-family="IBM Plex Sans" font-size="10" fill="var(--muted)">issue still created — never blocked by AI uncertainty or an outage</text>
+
+        <rect x="30" y="330" width="600" height="52" fill="var(--surface-2)" stroke="var(--line)"/>
+        <text x="50" y="351" font-family="IBM Plex Mono" font-size="11" font-weight="600" letter-spacing="0.04em" fill="currentColor">DEPARTMENT ROUTING</text>
+        <text x="50" y="368" font-family="IBM Plex Sans" font-size="10" fill="var(--muted)">category → fixed department map (e.g. Pothole → Roads &amp; Infrastructure)</text>
+
+        <rect x="30" y="382" width="600" height="42" fill="var(--surface-2)" stroke="var(--line)"/>
+        <text x="50" y="407" font-family="IBM Plex Mono" font-size="11" font-weight="600" letter-spacing="0.04em" fill="currentColor">PRIORITY ENGINE</text>
+
+        <line x1="650" y1="310" x2="698" y2="310" stroke="currentColor" marker-end="url(#arrow2)"/>
+        <text x="674" y="298" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="var(--muted)">severity +</text>
+        <text x="674" y="404" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="var(--muted)">report count</text>
+
+        <rect x="700" y="270" width="170" height="80" rx="4" fill="var(--surface)" stroke="currentColor"/>
+        <text x="785" y="305" text-anchor="middle" font-family="IBM Plex Sans" font-size="14" font-weight="700" fill="currentColor">P1 – P4</text>
+        <text x="785" y="322" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="var(--muted)">escalates with</text>
+        <text x="785" y="335" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="var(--muted)">duplicate reports</text>
+
+        <line x1="870" y1="310" x2="928" y2="310" stroke="currentColor" marker-end="url(#arrow2)"/>
+
+        <rect x="930" y="260" width="190" height="100" rx="4" fill="var(--accent-flow-soft)" stroke="var(--accent-flow)"/>
+        <text x="1025" y="288" text-anchor="middle" font-family="IBM Plex Sans" font-size="13" font-weight="700" fill="currentColor">Issue Assigned</text>
+        <text x="1025" y="308" text-anchor="middle" font-family="IBM Plex Sans" font-size="9.5" fill="var(--muted)">department queue,</text>
+        <text x="1025" y="322" text-anchor="middle" font-family="IBM Plex Sans" font-size="9.5" fill="var(--muted)">SLA clock starts,</text>
+        <text x="1025" y="336" text-anchor="middle" font-family="IBM Plex Sans" font-size="9.5" fill="var(--muted)">citizen notified</text>
+      </svg>
+    </div>
+    <figcaption><strong>AI triage workflow.</strong> Gemini's classification is treated as advisory input, not a final decision — a fixed confidence threshold decides whether an issue proceeds automatically or waits for a human, and department routing and priority are computed by deterministic rules, not the model itself. An AI outage degrades to the same human-review path rather than blocking the citizen's report.</figcaption>
+  </figure>
+
+  <!-- ============ DIAGRAM 3 : ISSUE LIFECYCLE ============ -->
+  <figure class="diagram">
+    <div class="diagram-head">
+      <span class="diagram-num">03</span>
+      <h2 class="diagram-title">Issue lifecycle</h2>
+    </div>
+    <div class="svg-frame">
+      <svg viewBox="0 0 1140 300" role="img" style="color:var(--ink); min-width:820px; max-width:100%;"
+           aria-label="A civic issue moves from Reported through Assigned, Acknowledged, In Progress, and Resolved. A citizen who confirms the fix closes the issue; a citizen who disputes it reopens the issue back to In Progress.">
+        <defs>
+          <marker id="arrow3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="currentColor"/>
+          </marker>
+        </defs>
+
+        <!-- main chain -->
+        <g font-family="IBM Plex Sans" font-size="12.5" font-weight="600" fill="currentColor" text-anchor="middle">
+          <rect x="20" y="70" width="130" height="50" rx="4" fill="var(--surface)" stroke="currentColor"/>
+          <text x="85" y="100">Reported</text>
+
+          <rect x="185" y="70" width="130" height="50" rx="4" fill="var(--surface)" stroke="var(--accent-flow)"/>
+          <text x="250" y="100">Assigned</text>
+
+          <rect x="350" y="70" width="130" height="50" rx="4" fill="var(--surface)" stroke="var(--accent-flow)"/>
+          <text x="415" y="100">Acknowledged</text>
+
+          <rect x="515" y="70" width="130" height="50" rx="4" fill="var(--surface)" stroke="var(--accent-flow)"/>
+          <text x="580" y="100">In Progress</text>
+
+          <rect x="680" y="70" width="130" height="50" rx="4" fill="var(--surface)" stroke="var(--accent-flow)"/>
+          <text x="745" y="100">Resolved</text>
+
+          <rect x="845" y="70" width="130" height="50" rx="4" fill="var(--accent-flow-soft)" stroke="var(--accent-flow)"/>
+          <text x="910" y="100">Verified</text>
+
+          <rect x="1005" y="70" width="115" height="50" rx="4" fill="var(--surface-2)" stroke="var(--shared)"/>
+          <text x="1062" y="100">Closed</text>
+        </g>
+
+        <line x1="150" y1="95" x2="183" y2="95" stroke="var(--accent-flow)" marker-end="url(#arrow3)"/>
+        <line x1="315" y1="95" x2="348" y2="95" stroke="var(--accent-flow)" marker-end="url(#arrow3)"/>
+        <line x1="480" y1="95" x2="513" y2="95" stroke="var(--accent-flow)" marker-end="url(#arrow3)"/>
+        <line x1="645" y1="95" x2="678" y2="95" stroke="var(--accent-flow)" marker-end="url(#arrow3)"/>
+        <line x1="810" y1="95" x2="843" y2="95" stroke="var(--accent-flow)" marker-end="url(#arrow3)"/>
+        <text x="827" y="82" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="var(--accent-flow)">citizen confirms fix</text>
+        <line x1="975" y1="95" x2="1003" y2="95" stroke="var(--shared)" marker-end="url(#arrow3)"/>
+        <text x="989" y="82" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="var(--muted)">auto</text>
+
+        <!-- reopen branch -->
+        <path d="M745,120 C745,225 580,225 580,122" fill="none" stroke="var(--accent-decision)" stroke-dasharray="4 3" marker-end="url(#arrow3)"/>
+        <rect x="590" y="240" width="170" height="44" rx="4" fill="var(--accent-decision-soft)" stroke="var(--accent-decision)"/>
+        <text x="675" y="260" text-anchor="middle" font-family="IBM Plex Sans" font-size="12" font-weight="600" fill="var(--accent-decision)">Reopened</text>
+        <text x="675" y="276" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="var(--accent-decision)">citizen disputes fix → back to work</text>
+
+        <!-- needs review branch -->
+        <path d="M85,70 C85,20 250,20 250,68" fill="none" stroke="var(--accent-decision)" stroke-dasharray="4 3" marker-end="url(#arrow3)"/>
+        <text x="167" y="20" text-anchor="middle" font-family="IBM Plex Mono" font-size="9.5" fill="var(--accent-decision)">low AI confidence → admin manually assigns</text>
+
+        <text x="800" y="18" text-anchor="middle" font-family="IBM Plex Mono" font-size="9.5" fill="var(--muted)">Every transition is timestamped and logged to issue_status_history for a full audit trail.</text>
+      </svg>
+    </div>
+    <figcaption><strong>Issue lifecycle.</strong> The linear path (teal) is what most issues follow; the dashed orange branches are the two accountability mechanisms the spec calls for — a human safety net when the AI isn't confident, and a citizen's ability to reject a resolution that didn't actually fix the problem.</figcaption>
+  </figure>
+
+  <!-- ============ ROLE SUMMARY ============ -->
+  <section>
+    <div class="diagram-head" style="margin-bottom:14px;">
+      <span class="diagram-num">04</span>
+      <h2 class="diagram-title">Who does what</h2>
+    </div>
+    <div class="roles">
+      <div class="role-card">
+        <h3>PUBLIC</h3>
+        <p>No login. Views the transparency dashboard, charts, and an anonymized map of reported issues.</p>
+      </div>
+      <div class="role-card">
+        <h3>CITIZEN</h3>
+        <p>Reports issues with a photo and GPS, tracks their own reports, verifies or disputes a resolution, and receives notifications at every step.</p>
+      </div>
+      <div class="role-card">
+        <h3>DEPARTMENT OFFICER</h3>
+        <p>Works their department's queue only — acknowledges, progresses, and resolves issues with photo evidence. Blocked from other departments' issues server-side.</p>
+      </div>
+      <div class="role-card">
+        <h3>ADMIN</h3>
+        <p>Sees everything, overrides AI classifications, manages departments and staff accounts, and reviews a full audit log of every administrative action.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>CivicLens — AI-Powered Civic Issue Reporting &amp; Accountability Platform</footer>
+</div>
+</body>
+</html>
