@@ -1,6 +1,47 @@
-# CivicLens
+<div align="center">
 
-AI-Powered Civic Issue Reporting & Accountability Platform.
+# 🏙️ CivicLens
+
+**AI-powered civic issue reporting and accountability platform.**
+
+Snap a photo of a pothole, a broken streetlight or overflowing garbage. AI identifies the problem,
+routes it to the right department and tracks it until the citizen confirms it is actually fixed.
+
+![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3-06B6D4?logo=tailwindcss&logoColor=white)
+![Python](https://img.shields.io/badge/Python-FastAPI-009688?logo=fastapi&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)
+![Gemini](https://img.shields.io/badge/AI-Gemini_Vision-8E75B2?logo=googlegemini&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
+
+</div>
+
+---
+
+## 📑 Table of contents
+
+- [How it works](#how-it-works)
+- [Features](#features)
+- [Tech Stack](#tech-stack)
+- [Architecture](#architecture)
+- [Database Schema](#database-schema)
+- [Project Structure](#project-structure)
+- [Setup (native, without Docker)](#setup-native-without-docker)
+- [Environment Variables](#environment-variables)
+- [Testing](#testing)
+- [Docker](#docker)
+- [API Documentation](#api-documentation)
+- [Deployment](#deployment)
+- [Future Improvements](#future-improvements)
+
+More docs: [User guide by role](INSTRUCTIONS.md) · [Architecture diagrams](ARCHITECTURE.md)
+
+## How it works
+
+```
+📸 Report  →  🤖 AI triage  →  🏢 Department  →  🔧 Resolution  →  ✅ Citizen verification
+```
 
 Citizens report civic infrastructure problems (potholes, broken streetlights, garbage,
 water leaks, blocked drains, damaged public infrastructure) with a photo and GPS
@@ -136,8 +177,13 @@ GRANT ALL ON SCHEMA public TO civiclens_user;
 ```bash
 cd backend
 python -m venv .venv
-.venv\Scripts\python.exe -m pip install -r requirements.txt
-copy .env.example .env
+
+# Activate the virtual environment
+.venv\Scripts\activate          # Windows
+source .venv/bin/activate        # macOS / Linux
+
+pip install -r requirements.txt
+cp .env.example .env             # Windows: copy .env.example .env
 ```
 
 Edit `.env`: set a real `JWT_SECRET`, your `DATABASE_URL`, and (optional) `GEMINI_API_KEY`
@@ -145,9 +191,9 @@ Edit `.env`: set a real `JWT_SECRET`, your `DATABASE_URL`, and (optional) `GEMIN
 local disk storage), but real AI classification and cloud image hosting need them.
 
 ```bash
-.venv\Scripts\python.exe -m alembic upgrade head
-.venv\Scripts\python.exe -m app.seed_data
-.venv\Scripts\python.exe -m uvicorn app.main:app --reload
+python -m alembic upgrade head
+python -m app.seed_data
+python -m uvicorn app.main:app --reload
 ```
 
 `seed_data.py` creates the 5 departments plus demo staff accounts (development only):
@@ -166,7 +212,7 @@ local disk storage), but real AI classification and cloud image hosting need the
 ```bash
 cd frontend
 npm install
-copy .env.example .env
+cp .env.example .env             # Windows: copy .env.example .env
 npm run dev
 ```
 
@@ -188,7 +234,7 @@ Never commit real `.env` files.
 
 ```bash
 cd backend
-.venv\Scripts\python.exe -m pytest
+python -m pytest                 # with the virtual environment activated
 ```
 
 Tests run against a **separate** database (never your dev data) — create it once:
@@ -251,3 +297,11 @@ WhatsApp/voice reporting, multilingual support, OCR, traffic-aware prioritizatio
 IoT sensor integration, predictive maintenance, a model fine-tuned on local civic
 infrastructure, a native mobile app, push notifications, heat-map based city
 planning, and government API integration.
+
+---
+
+<div align="center">
+
+Made with ❤️ by [@roshinireddy454](https://github.com/roshinireddy454)
+
+</div>
